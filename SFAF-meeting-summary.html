@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="ja" data-theme="light" data-fontsize="normal">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agentforce導入検討 論点整理</title>
+<style>
+:root {
+  --ink: #1a1a1a;
+  --ink-soft: #45474D;
+  --ink-faint: #8a8f98;
+  --paper: #ffffff;
+  --paper-soft: #F8F9FC;
+  --paper-line: #E6EAF0;
+  --accent: #2F3034;
+  --mark-fact: #1a1a1a;
+  --mark-doc: #45474D;
+  --mark-check: #9a6a2f;
+  --mark-idea: #2f5a9a;
+  --radius: 10px;
+}
+[data-theme="dark"] {
+  --ink: #ECEDEF;
+  --ink-soft: #B2BBC5;
+  --ink-faint: #7a8089;
+  --paper: #121317;
+  --paper-soft: #18191D;
+  --paper-line: #2a2c31;
+  --accent: #ECEDEF;
+  --mark-fact: #ECEDEF;
+  --mark-doc: #B2BBC5;
+  --mark-check: #d9a45f;
+  --mark-idea: #7ea6dd;
+}
+[data-fontsize="large"] { font-size: 18px; }
+[data-fontsize="normal"] { font-size: 16px; }
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: "Zen Kaku Gothic New", "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+  background: var(--paper);
+  color: var(--ink);
+  line-height: 1.9;
+  transition: background .3s ease, color .3s ease;
+  font-size: 1rem;
+}
+.wrap { max-width: 860px; margin: 0 auto; padding: 0 28px 120px; }
+
+/* controls */
+.controls {
+  position: fixed; top: 20px; right: 20px; display: flex; gap: 8px; z-index: 100;
+}
+.ctrl-btn {
+  width: 42px; height: 42px; border-radius: 50%;
+  border: 1px solid var(--paper-line);
+  background: var(--paper); color: var(--ink);
+  cursor: pointer; display: flex; align-items: center; justify-content: center;
+  transition: all .25s ease;
+}
+.ctrl-btn:hover { border-color: var(--ink-faint); transform: translateY(-1px); }
+.ctrl-btn svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 1.8; }
+
+/* hero */
+.hero { padding: 130px 0 70px; }
+.hero .kicker {
+  font-size: .78em; letter-spacing: .18em; color: var(--ink-faint);
+  text-transform: uppercase; margin-bottom: 22px;
+}
+h1 {
+  font-size: 2.5em; font-weight: 700; letter-spacing: -0.03em; line-height: 1.35;
+  margin-bottom: 26px;
+}
+.hero .meta { font-size: .85em; color: var(--ink-soft); line-height: 2.1; }
+.hero .meta strong { color: var(--ink); }
+.stance {
+  margin-top: 34px; padding: 20px 26px; border-left: 2px solid var(--ink);
+  font-size: .92em; color: var(--ink-soft); background: var(--paper-soft); border-radius: 0 var(--radius) var(--radius) 0;
+}
+
+/* section */
+section { padding: 64px 0 8px; }
+.sec-label {
+  font-size: .75em; letter-spacing: .16em; color: var(--ink-faint); margin-bottom: 14px;
+  display: flex; align-items: center; gap: 10px;
+}
+.sec-label svg { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 1.6; }
+h2 { font-size: 1.65em; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 30px; line-height: 1.5; }
+h3 { font-size: 1.12em; font-weight: 700; margin: 40px 0 14px; letter-spacing: -0.01em; }
+p { margin-bottom: 18px; color: var(--ink-soft); }
+p strong, li strong { color: var(--ink); font-weight: 700; }
+ul.plain { list-style: none; margin-bottom: 18px; }
+ul.plain li { padding-left: 22px; position: relative; margin-bottom: 12px; color: var(--ink-soft); }
+ul.plain li::before {
+  content: ""; position: absolute; left: 4px; top: .82em; width: 7px; height: 1.5px; background: var(--ink-faint);
+}
+
+/* tags */
+.tag {
+  display: inline-block; font-size: .68em; letter-spacing: .08em; font-weight: 700;
+  padding: 2px 10px; border-radius: 999px; border: 1px solid currentColor;
+  vertical-align: middle; margin-right: 8px; line-height: 1.7;
+}
+.tag.fact  { color: var(--mark-fact); }
+.tag.doc   { color: var(--mark-doc); }
+.tag.check { color: var(--mark-check); }
+.tag.idea  { color: var(--mark-idea); }
+
+/* cards */
+.card {
+  background: var(--paper-soft); border: 1px solid var(--paper-line); border-radius: var(--radius);
+  padding: 26px 30px; margin: 22px 0;
+}
+.card p:last-child, .card ul:last-child { margin-bottom: 0; }
+.pull {
+  font-size: 1.18em; font-weight: 700; letter-spacing: -0.01em; line-height: 1.8;
+  color: var(--ink); margin: 34px 0; padding-left: 24px; border-left: 2px solid var(--ink);
+}
+
+/* summary grid */
+.sumgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 26px 0; }
+@media (max-width: 640px){ .sumgrid { grid-template-columns: 1fr; } }
+.sumcell {
+  border: 1px solid var(--paper-line); border-radius: var(--radius); padding: 20px 22px;
+}
+.sumcell .num { font-size: 1.5em; font-weight: 700; letter-spacing: -0.02em; }
+.sumcell .lbl { font-size: .8em; color: var(--ink-faint); margin-top: 4px; }
+
+/* table */
+.tblwrap { overflow-x: auto; margin: 24px 0; border: 1px solid var(--paper-line); border-radius: var(--radius); }
+table { border-collapse: collapse; width: 100%; font-size: .88em; min-width: 640px; }
+th {
+  text-align: left; padding: 13px 16px; background: var(--paper-soft);
+  font-weight: 700; border-bottom: 1px solid var(--paper-line); white-space: nowrap;
+}
+td { padding: 13px 16px; border-bottom: 1px solid var(--paper-line); vertical-align: top; color: var(--ink-soft); }
+tr:last-child td { border-bottom: none; }
+td:first-child { white-space: nowrap; color: var(--ink); font-weight: 500; }
+
+/* checklist */
+.q-item {
+  display: flex; gap: 14px; padding: 18px 0; border-bottom: 1px solid var(--paper-line);
+}
+.q-item:last-child { border-bottom: none; }
+.q-item svg { width: 20px; height: 20px; flex-shrink: 0; margin-top: 4px; stroke: var(--ink-faint); fill: none; stroke-width: 1.6; }
+.q-item .q-body { color: var(--ink-soft); }
+.q-item .q-body strong { color: var(--ink); }
+
+/* footer */
+footer {
+  margin-top: 90px; padding-top: 30px; border-top: 1px solid var(--paper-line);
+  font-size: .82em; color: var(--ink-faint); line-height: 2.1;
+}
+
+/* fade-in */
+.fade { opacity: 0; transform: translateY(18px); transition: opacity .7s ease, transform .7s ease; }
+.fade.visible { opacity: 1; transform: translateY(0); }
+
+/* legend */
+.legend { display: flex; flex-wrap: wrap; gap: 14px; margin: 26px 0 8px; font-size: .82em; color: var(--ink-soft); }
+.legend span { display: flex; align-items: center; }
+
+/* step flow */
+.flow { margin-top: 34px; }
+.step { display: flex; gap: 22px; position: relative; padding-bottom: 44px; }
+.step:not(.step-last)::before {
+  content: ""; position: absolute; left: 19px; top: 40px; bottom: -2px;
+  width: 1.5px; background: var(--paper-line);
+}
+.step:not(.step-last)::after {
+  content: ""; position: absolute; left: 14.5px; bottom: 2px;
+  width: 10px; height: 10px; border-right: 1.5px solid var(--ink-faint); border-bottom: 1.5px solid var(--ink-faint);
+  transform: rotate(45deg);
+}
+.step-node {
+  flex-shrink: 0; width: 40px; height: 40px; border-radius: 50%;
+  border: 1.5px solid var(--ink); background: var(--paper); color: var(--ink);
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: .95em; z-index: 1;
+}
+.step-node-goal { background: var(--ink); color: var(--paper); }
+.step-node-goal svg { width: 18px; height: 18px; stroke: var(--paper); fill: none; stroke-width: 2; }
+.step-body { flex: 1; min-width: 0; padding-top: 6px; }
+.step-title { font-weight: 700; font-size: 1.06em; letter-spacing: -0.01em; margin-bottom: 12px; line-height: 1.6; }
+.step-card {
+  background: var(--paper-soft); border: 1px solid var(--paper-line); border-radius: var(--radius);
+  padding: 22px 26px;
+}
+.step-card p { margin-bottom: 16px; font-size: .95em; }
+.step-card p:last-child { margin-bottom: 0; }
+.step-last { padding-bottom: 0; }
+.step-last .step-title { padding-top: 8px; font-size: 1.15em; }
+@media (max-width: 560px){
+  .step { gap: 14px; }
+  .step-node { width: 34px; height: 34px; }
+  .step:not(.step-last)::before { left: 16px; }
+  .step:not(.step-last)::after { left: 11.5px; }
+}
+</style>
+</head>
+<body>
+
+<div class="controls">
+  <button class="ctrl-btn" id="themeToggle" aria-label="テーマ切替">
+    <svg viewBox="0 0 24 24" id="themeIcon"><circle cx="12" cy="12" r="5"/><line x1="12" y1="2" x2="12" y2="4"/><line x1="12" y1="20" x2="12" y2="22"/><line x1="4.5" y1="4.5" x2="6" y2="6"/><line x1="18" y1="18" x2="19.5" y2="19.5"/><line x1="2" y1="12" x2="4" y2="12"/><line x1="20" y1="12" x2="22" y2="12"/><line x1="4.5" y1="19.5" x2="6" y2="18"/><line x1="18" y1="6" x2="19.5" y2="4.5"/></svg>
+  </button>
+  <button class="ctrl-btn" id="fontToggle" aria-label="文字サイズ切替">
+    <svg viewBox="0 0 24 24"><path d="M4 18 L9 6 L14 18"/><line x1="5.8" y1="14" x2="12.2" y2="14"/><path d="M15 18 L18 10 L21 18"/></svg>
+  </button>
+</div>
+
+<div class="wrap">
+
+<header class="hero fade">
+  <div class="kicker">Internal Review — 2026.07.23</div>
+  <h1>Agentforce導入検討<br>論点整理</h1>
+  <div class="meta">
+    作成：喜多村一寛
+  </div>
+  <div class="legend">
+    <span><i class="tag fact">事実・発言</i>先方担当者の口頭回答</span>
+    <span><i class="tag doc">事実・文書</i>公式ドキュメント/提示資料</span>
+    <span><i class="tag check">要確認</i>未回答・裏取り前</span>
+    <span><i class="tag idea">提案</i>喜多村の仮説・提案</span>
+  </div>
+</header>
+
+<!-- ============ 0. summary ============ -->
+<section class="fade">
+  <div class="sec-label">
+    <svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><line x1="8" y1="9" x2="16" y2="9"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="12" y2="17"/></svg>
+    SUMMARY
+  </div>
+  <h2>提案の全体像と、この資料の結論</h2>
+
+  <div class="sumgrid">
+    <div class="sumcell"><div class="num">¥2,888万</div><div class="lbl">CA Div案（83名）／26ヶ月・途中解約不可</div></div>
+    <div class="sumcell"><div class="num">¥5,350万</div><div class="lbl">全社案（190名）／26ヶ月・途中解約不可</div></div>
+    <div class="sumcell"><div class="num">¥200万＋月15万</div><div class="lbl">構築費（Phase1のみ・GitHouse社）＋伴走支援</div></div>
+    <div class="sumcell"><div class="num">7/29（水）17:00</div><div class="lbl">見積期限（特別価格の適用条件）</div></div>
+  </div>
+
+  <p>提案には<strong>正しい問題意識と本物の強み</strong>がある一方、<strong>成否を左右する作業が誰の担当にもなっていない</strong>という構造的な課題が見られる気がしました。</p>
+
+  <div class="pull">まとめ：83名フル契約を7/29までに判断するには、未だ非現実的な理由が点在している。<br>パイロット規模での再見積りを依頼し、その期間に「どのツールを選んでも必要な宿題」を先に進める選択肢は可能か。</div>
+</section>
+
+<!-- ============ 1. drive ============ -->
+<section class="fade">
+  <div class="sec-label">
+    <svg viewBox="0 0 24 24"><path d="M12 3 L21 8 L21 16 L12 21 L3 16 L3 8 Z"/><line x1="3" y1="8" x2="12" y2="13"/><line x1="21" y1="8" x2="12" y2="13"/><line x1="12" y1="13" x2="12" y2="21"/></svg>
+    ISSUE 01
+  </div>
+  <h2>最優先事項は Google ドライブの整理と<br>データガバナンス</h2>
+
+  <h3>会議で確定した事実</h3>
+  <ul class="plain">
+    <li><span class="tag fact">事実・発言</span>個人情報のマスキング機能は<strong>プロンプトビルダー限定で、エージェントには存在しない</strong>（7/16・7/23の2回、営業担当者が回答。Salesforce公式ドキュメントとも一致）</li>
+    <li><span class="tag fact">事実・発言</span>Googleドライブのデータ整理は<strong>「御社で実施」</strong>（当社作業・見積スコープ外）</li>
+    <li><span class="tag doc">事実・文書</span>ドライブ連携の実態は「参照」ではなく、ファイルをチャンク分割し<strong>ベクトルDBへ複製・保存</strong>する方式（先方提示のアーキテクチャ資料より）</li>
+    <li><span class="tag check">要確認</span>取り込みは<strong>フォルダID単位で、ファイル個別の閲覧権限が引き継がれない</strong>との情報あり。事実なら、対象フォルダに機密ファイルが1つ混在するだけで、本来閲覧権限のない社員にエージェント経由で内容が渡りうる</li>
+    <li><span class="tag doc">事実・文書</span>先方資料自身が「最新版のみ配置」「重複・調整中ファイルはハルシネーションの原因」と明記。この運用の対象は<strong>当社の既存ドライブ約10万ファイル近くの規模</strong></li>
+  </ul>
+
+  <h3>上記より私の解釈</h3>
+  <div class="card">
+    <p><strong>① 契約期間を整理作業で消費するリスク。</strong>26ヶ月・途中解約不可の契約は、ドライブ整理の完了を待ってくれません。整理が長引けば、その期間のライセンス費用の価値を十分に引き出せない可能性があります。そしてこの整理のサポート費用は、現在の見積には含まれていないと理解しています（要確認）。</p>
+    <p><strong>② 「負債の固化」リスク。</strong>Googleドライブに散在する汚れたデータのまま接続すれば、誤った索引と意味づけがベクトルDB側に構築されます。後から直そうとすると、単なる再整理ではなく、構築済みレイヤーの再学習・再調整という二重の工数が発生します。</p>
+  </div>
+
+  <h3>用語のミニ解説 — 「レイヤー」とは何か</h3>
+  <div class="card">
+    <p><strong>メタデータレイヤー＝データの目録。</strong>どのフォルダに・何があり・いつ更新され・誰が見られるか、という「データについての情報」の層です。図書館でいう蔵書目録にあたります。目録の質は、元の棚（ドライブ）の整理状態にそのまま依存します。</p>
+    <p><strong>セマンティックレイヤー＝意味の辞書。</strong>「商談」「面談スコア」「オーバーサービス」が当社で何を指すのか、どのデータがその定義に対応するのか、という「組織の共通言語」の層です。AIが当社の文脈で正しく答えるために不可欠な部分です。</p>
+    <p>Data 360が提供するのはこの2層の<strong>「箱」</strong>です。目録は自動生成されますが質は元データの整理次第、そして<strong>意味の辞書の中身は当社が書く必要があります</strong>（先方回答：データ整理は御社で）。</p>
+  </div>
+
+  <div class="card">
+    <p><strong>③ 「トーコンらしさ」はドライブから読み取れない。</strong>当社の用語の定義、判断基準、商談・課題・面談スコアが何を意味するのか——これらの「意味の定義」はファイルの山からは自動生成できません。先方も「データ整理は御社で」と認めた通り、成否を決めるこの作業は<strong>計画上、無償・無担当・無期限</strong>のままです。</p>
+  </div>
+
+  <p class="pull">意味の定義がないまま導入すると、「いちいち面倒を見ないと空気の読めない、話がなかなか通じないよちよち歩きのエージェント」が一気に溢れてしまうのではないか——そして、その世話をする工数は今のROI試算には入っていないと推定します。</p>
+
+  <p>大事なのは、これがAgentforce固有の欠点ではないことです。<strong>どのAI基盤を選んでも同じ壁に当たります。</strong>だからこの宿題（ドライブ整理・意味定義・AI利用ルール）は、どの選択をするにしても先に進めておいて損がなく、片付いていれば、どの道を選んでも成功確率が上がる——という前向きな整理ができると考えています。</p>
+</section>
+
+<!-- ============ 2. recipes ============ -->
+<section class="fade">
+  <div class="sec-label">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7 L12 12 L16 14"/></svg>
+    ISSUE 02
+  </div>
+  <h2>「Agentforceでなければならない」は<br>本当か — 14ユースケースの検証</h2>
+
+  <p>提案された14のユースケースを、当社の既存環境（Google Workspace＋Google Cloud）を主体に実現する場合のレシピです。</p>
+
+  <div class="tblwrap">
+  <table>
+    <tr><th>ユースケース</th><th>GWS / Google Cloud でのレシピ</th><th>備考</th></tr>
+    <tr><td>#1 面談自動記録</td><td>Meet文字起こし→Apps Script→Gemini API要約→Sheets（SFへはAPI書き戻し）</td><td>Meet議事録→SFの純正連携は存在せず、AFでもカスタム開発が必要</td></tr>
+    <tr><td>#2 課題抽出</td><td>#1の出力にプロンプト1本追加</td><td>#1に含む</td></tr>
+    <tr><td>#3 面談スコアリング</td><td>文字起こし→評価軸プロンプト→スコア→ダッシュボード</td><td>デモと同構造。評価軸を自社で自由設計できる</td></tr>
+    <tr><td>#4 横断マスタ検索</td><td>Vertex AI Search（Drive純正RAG）</td><td><strong>ファイル権限を維持したまま検索可能</strong>。権限面でData360方式より安全</td></tr>
+    <tr><td>#5 提案機会発見</td><td>顧客課題×ナレッジのマッチングプロンプト（Gemini API）</td><td>SF内商談データの活用が肝になる領域（後述の強み参照）</td></tr>
+    <tr><td>#6 定例準備</td><td>評価データ→Gemini API→傾向レポート生成</td><td></td></tr>
+    <tr><td>#7 異常値検知</td><td>Apps Script時間トリガー＋BigQuery→判定→Google Chat通知</td><td></td></tr>
+    <tr><td>#8 オーバーサービス検知</td><td>Calendar API×契約データ→乖離計算→通知</td><td>一次データ（稼働工数）が最初からGWS側にあれば可（先方資料もカレンダー取得を明記）</td></tr>
+    <tr><td>#9 離反リスク検知</td><td>連絡頻度・面談ログ→スコアリング→通知</td><td>同上</td></tr>
+    <tr><td>#10 一括案内</td><td>対象抽出→文面生成→<strong>人間承認</strong>→Gmail API送信</td><td>承認ゲートは先方の協働イメージと同設計</td></tr>
+    <tr><td>#11 原稿添削</td><td>ルールチェックプロンプト（Gemini API）＋Docs/Sheets連携</td><td></td></tr>
+    <tr><td>#12 問い合わせ一次対応</td><td>Gmail／フォーム受信→Gemini APIで分類・回答案→Google Chatへエスカレーション。LINE窓口はMessaging API＋Cloud Run（Google Cloud）で受け口を構築</td><td>LINE部分はGWS外のためGoogle Cloud側の実装が必要</td></tr>
+    <tr><td>#13 未入金催促</td><td>売上・入金ステータスがSF内にあるため、<strong>GWS単独では難しい</strong>。SF API連携が前提（判定→文面生成→承認→送信→証跡）</td><td>SFネイティブが素直な領域のひとつ</td></tr>
+    <tr><td>#14 スカウト文面</td><td>要件→個別化生成（Gemini API。送信は人間）</td><td></td></tr>
+  </table>
+  </div>
+</section>
+
+<!-- ============ 3. strengths ============ -->
+<section class="fade">
+  <div class="sec-label">
+    <svg viewBox="0 0 24 24"><path d="M12 3 L14.5 9 L21 9.5 L16 13.8 L17.8 20.5 L12 16.8 L6.2 20.5 L8 13.8 L3 9.5 L9.5 9 Z"/></svg>
+    FAIRNESS
+  </div>
+  <h2>Salesforceの本物の強み</h2>
+
+  <ul class="plain">
+    <li><strong>商談データが現に入っている。</strong>当社のパイプライン・活動・担当の一次データはSF内にあり、商談アラート・営業戦略系のユースケース（#5・#7〜9）はネイティブ統合が最も活きる領域</li>
+    <li><strong>フィールド単位のアクセス証跡</strong>（質疑で確認済み）。誰がどの項目に触れたかを追える監査基盤は本物</li>
+    <li><strong>問題意識と段階設計の正しさ。</strong>「作れるかではなく安全に運用できるか」という問い、記録→探索→通知→実行のPhase設計、実行系への慎重姿勢は、そのまま採用すべき骨格</li>
+  </ul>
+  <p>「全面採用か、見送りか」の二択だけでなく、<strong>強みが活きる範囲に投資を絞る形はないか</strong>——を模索すべきと考えています。</p>
+</section>
+
+<!-- ============ 4. option C ============ -->
+<section class="fade">
+  <div class="sec-label">
+    <svg viewBox="0 0 24 24"><path d="M5 12 L10 17 L19 6"/></svg>
+    PROPOSAL
+  </div>
+  <h2>選抜パイロット × 自社実装の並走</h2>
+
+  <div class="flow">
+
+    <div class="step">
+      <div class="step-node"><span>1</span></div>
+      <div class="step-body">
+        <div class="step-title">配布対象：数字を作っているリーダー／マネージャー層 15〜20名</div>
+        <div class="step-card">
+          <p>ROI試算（4.7〜5.7億円）の内訳を見ると、効果の約8割は「アップセル・クロスセル 2.0〜3.0億」「新規受注 2.0億」——つまり<strong>気づく・判断する・指示する系のユースケースが生む数字</strong>で、その主な使い手はマネジメント層です。効果の源泉にコストを合わせます。</p>
+          <p>また試算の鍵になっている「削減時間の80%を商談活動に転換」という仮定は、全員一律に当てはめるには現実的な違和感を感じますが（全員一律のパフォーマンスを発揮できているとは限らないため）、<strong>時間の使い道を既に持っているトップ層に限れば、実態に近づく</strong>と考えています。1時間の価値は人によって大きく違う——平均値で設計された投資を分布の実態に合わせ直すと、投資対効果は概算で2.5〜3倍に改善する計算になりました。</p>
+          <p>年額試算：<strong>約940万円</strong>。ただし内訳はAIライセンス15名分 約135万円＋<strong>組織単位の固定費（Data 360・Premier Success Plan等）約780万円</strong>で、固定費が大半を占めます。パイロットの範囲設計（特にData 360＝ドライブ連携を初期に含めるか）次第で大きく変動するため、パイロット構成での正式な再見積りが前提です。</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-node"><span>2</span></div>
+      <div class="step-body">
+        <div class="step-title">合格基準を3つ設定する</div>
+        <div class="step-card">
+          <p>「兆しが見えたら拡大」は、事前に定義しておかないと、後から「見えた・見えない」の解釈が割れやすいポイントです。先方ROI資料の中間評価KPI列（商談作成数・追加提案数・検知経由アップセル金額 等）から<strong>3指標を選び、パイロット開始前に合格ラインを文書で確定</strong>しておくことを提案します。検証として始めたことを、検証のまま終わらせるための仕掛けです。</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-node"><span>3</span></div>
+      <div class="step-body">
+        <div class="step-title">記録系（#1〜2）はGWS側で自社実装し、並走比較する</div>
+        <div class="step-card">
+          <p>面談記録・課題抽出は、既存のGoogle Workspace環境＋API＋GASで実装し、Agentforceパイロットと同期間並走させます。<strong>比較対象があって初めて、パイロットの評価は客観になります。</strong></p>
+        </div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-node"><span>4</span></div>
+      <div class="step-body">
+        <div class="step-title">同期間にガバナンス整備を実施する</div>
+        <div class="step-card">
+          <p>ドライブの参照用フォルダ設計（既存10万ファイル近くの全量整理ではなく、<strong>検証済みファイルのみを置くホワイトリスト方式の新棚</strong>から開始）、当社用語の意味定義、AI利用ルール（権限・承認・禁止事項）の策定。<strong>どのツールを選んでも必要な、今後のAIエージェント活用における成否を大きく左右する共通ゴールです。</strong></p>
+        </div>
+      </div>
+    </div>
+
+    <div class="step step-last">
+      <div class="step-node step-node-goal">
+        <svg viewBox="0 0 24 24"><path d="M5 12 L10 17 L19 6"/></svg>
+      </div>
+      <div class="step-body">
+        <div class="step-title">実測を持って全社展開を再検討する</div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ============ 5. open questions ============ -->
+<section class="fade">
+  <div class="sec-label">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.2 C9.5 7.6 10.6 6.7 12 6.7 C13.4 6.7 14.5 7.6 14.5 9 C14.5 10.9 12 11 12 13"/><circle cx="12" cy="16.6" r="0.6"/></svg>
+    OPEN QUESTIONS
+  </div>
+  <h2>未解決・要確認事項<br><span style="font-size:.7em; font-weight:500; color:var(--ink-faint)">= パイロット契約の前提条件として先方に回答を依頼</span></h2>
+
+  <div class="q-item"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/></svg><div class="q-body"><strong>Claude情報漏洩リスクの出典。</strong>提案資料に「26年に入り事件が増えている」と記載があったが、根拠の提示は2会議連続でなし（質疑では契約形態の一般論と回答）。出典の提示を依頼中</div></div>
+  <div class="q-item"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/></svg><div class="q-body"><strong>監査ログの保持期間・削除ポリシー・アクセス権限。</strong>SF内にはプロンプト・応答が平文で保存される（デモ画面で確認）。誰が閲覧でき、いつ消えるのか</div></div>
+  <div class="q-item"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/></svg><div class="q-body"><strong>Data 360の課金体系と上限。</strong>見積は「Starter」エディション。①容量・レコード数・処理量の上限、②当社の約10万ファイル規模で収まるのか、③超過時の追加費用と上位エディションへの移行条件</div></div>
+  <div class="q-item"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/></svg><div class="q-body"><strong>利用量課金の有無。</strong>席課金（¥7,500/人月）に含まれる会話数・アクション数の範囲と、超過時のFlex Credits等の消費課金の有無。特にPhase4実行系の想定利用量での試算</div></div>
+  <div class="q-item"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/></svg><div class="q-body"><strong>ドライブ取り込みの権限とライフサイクル。</strong>ファイル単位ACLが無視される仕様の正式確認／GDrive側で削除したファイルがベクトルDBから削除されるまでの伝播仕様（個人情報の利用停止請求への対応可否に直結）</div></div>
+  <div class="q-item"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/></svg><div class="q-body"><strong>更新時の価格保証。</strong>26ヶ月後の契約更新時に特別価格は維持されるか（書面で）。標準価格に戻る場合、190名構成では年額約3,420万円となる</div></div>
+</section>
+
+<footer class="fade">
+  作成：喜多村一寛（2026-07-23）／ 出典：Salesforce社提案会議（7/16・7/16午後・7/23）での先方資料・口頭回答、Salesforce公式ドキュメント（Einstein Trust Layer / Trailhead）、社内提示のROI算出シート<br>
+  本資料の事実認定に誤りがあれば指摘してください。即日修正します。
+</footer>
+
+</div>
+
+<script>
+// theme toggle
+const themeBtn = document.getElementById('themeToggle');
+const fontBtn = document.getElementById('fontToggle');
+const root = document.documentElement;
+themeBtn.addEventListener('click', () => {
+  root.dataset.theme = root.dataset.theme === 'light' ? 'dark' : 'light';
+});
+fontBtn.addEventListener('click', () => {
+  root.dataset.fontsize = root.dataset.fontsize === 'normal' ? 'large' : 'normal';
+});
+// fade-in
+const io = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); io.unobserve(e.target); } });
+}, { threshold: 0.08 });
+document.querySelectorAll('.fade').forEach(el => io.observe(el));
+</script>
+</body>
+</html>
